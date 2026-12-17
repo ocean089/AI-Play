@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AiPlay｜iPad 畫面一掃就上大螢幕</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #fdf8f0; --card: #fff; --ink: #2d2a26; --muted: #7a736a;
+    --primary: #ff7a45; --primary-dark: #e0602d; --ok: #2fa86b; --danger: #e5484d;
+    --line: #eee3d3; --radius: 20px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    background: var(--bg); color: var(--ink);
+    display: flex; flex-direction: column; min-height: 100%;
+  }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 36px 40px;
+    box-shadow: 0 10px 40px rgba(80, 50, 20, .08); max-width: 760px; width: 100%; text-align: center;
+  }
+  h1 { margin: 0 0 6px; font-size: 40px; letter-spacing: 1px; }
+  h1 .a { color: var(--primary); }
+  .sub { color: var(--muted); margin: 0 0 28px; font-size: 18px; }
+  .hidden { display: none !important; }
+  button {
+    font: inherit; font-size: 22px; font-weight: 700; border: 0; cursor: pointer;
+    border-radius: 999px; padding: 16px 40px; background: var(--primary); color: #fff;
+    transition: transform .1s, background .2s;
+  }
+  button:hover { background: var(--primary-dark); }
+  button:active { transform: scale(.97); }
+  button.ghost { background: transparent; color: var(--muted); font-size: 16px; padding: 8px 16px; font-weight: 500; }
+  button.ghost:hover { color: var(--ink); background: #f4ece0; }
+  button.danger { background: var(--danger); }
+  button.ok { background: var(--ok); }
+  button:disabled { opacity: .5; cursor: default; }
+
+  /* 接收端 */
+  .pair { display: flex; gap: 40px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .qr { background: #fff; padding: 12px; border-radius: 16px; border: 2px solid var(--line); line-height: 0; }
+  .qr img { width: 260px; height: 260px; image-rendering: pixelated; }
+  .code-box { text-align: left; }
+  .code-label { color: var(--muted); font-size: 16px; margin-bottom: 6px; }
+  .digits { display: flex; gap: 8px; }
+  .digits span {
+    width: 52px; height: 68px; border-radius: 12px; background: #fff4ea; border: 2px solid #ffd8c2;
+    display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; color: var(--primary-dark);
+  }
+  .url { margin-top: 14px; color: var(--muted); font-size: 15px; word-break: break-all; }
+  .status { margin-top: 24px; font-size: 18px; color: var(--muted); min-height: 1.5em; }
+  .status.ok { color: var(--ok); font-weight: 700; }
+  .status.err { color: var(--danger); }
+
+  .stage { position: fixed; inset: 0; background: #000; z-index: 10; }
+  .stage video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .stage .bar {
+    position: absolute; right: 20px; bottom: 20px; display: flex; gap: 12px;
+    transition: opacity .3s; opacity: 0;
+  }
+  .stage.show-ui .bar { opacity: 1; }
+  .stage .bar button { font-size: 18px; padding: 12px 24px; background: rgba(255,255,255,.18); backdrop-filter: blur(6px); }
+  .stage .bar button.danger { background: rgba(229,72,77,.85); }
+  .stage .waiting {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #ddd; font-size: 24px; pointer-events: none;
+  }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 20; }
+  .modal { background: #fff; border-radius: var(--radius); padding: 32px 40px; text-align: center; max-width: 440px; }
+  .modal h2 { margin: 0 0 8px; }
+  .modal .big { font-size: 64px; font-weight: 800; color: var(--primary-dark); letter-spacing: 6px; margin: 12px 0; }
+  .modal .row { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+
+  /* 投放端 */
+  .pin-input {
+    font: inherit; font-size: 40px; letter-spacing: 12px; text-align: center; width: 300px;
+    padding: 12px; border-radius: 16px; border: 3px solid var(--line); outline: none; margin-bottom: 20px;
+  }
+  .pin-input:focus { border-color: var(--primary); }
+  .live-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--danger); margin-right: 8px; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .tip { background: #fff4ea; border-radius: 14px; padding: 14px 18px; text-align: left; color: #7a4a2a; font-size: 16px; margin-top: 24px; line-height: 1.7; }
+  .verify { font-size: 56px; font-weight: 800; color: var(--primary-dark); letter-spacing: 6px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 16px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============ 首頁：選角色 ============ -->
+<main id="home" class="hidden">
+  <div class="card">
+    <h1><span class="a">Ai</span>Play</h1>
+    <p class="sub">隔空投影｜iPad 畫面，一掃就上大螢幕</p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <button id="goReceive">💻 用這台電腦接收</button>
+      <button id="goSend" class="ok">📱 從這台平板投放</button>
+    </div>
+    <p class="sub" style="margin-top:24px;font-size:15px">兩邊都不用安裝程式，也不必在同一個網路。</p>
+  </div>
+</main>
+
+<!-- ============ 接收端（電腦） ============ -->
+<main id="receiver" class="hidden">
+  <div class="card">
+    <h1><span class="a">Ai</span>Play</h1>
+    <p class="sub">用 Chromebook 或 iPad 的相機掃描 QR Code，再按「開始投放」</p>
+    <div class="pair">
+      <div class="qr" id="qr"></div>
+      <div class="code-box">
+        <div class="code-label">掃不到？在平板開啟本網頁，輸入這 6 個數字：</div>
+        <div class="digits" id="digits"></div>
+        <div class="url" id="sendUrl"></div>
+        <div style="margin-top:12px"><button class="ghost" id="newCode">🔄 換一組代碼</button></div>
+      </div>
+    </div>
+    <div class="status" id="rStatus">正在準備…</div>
+  </div>
+</main>
+
+<div class="stage hidden" id="stage">
+  <video id="video" autoplay playsinline muted></video>
+  <div class="waiting" id="waiting">已配對，等待平板按「開始投放」…</div>
+  <div class="bar">
+    <button id="fsBtn">⛶ 全螢幕</button>
+    <button id="endBtn" class="danger">結束投放</button>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="askModal">
+  <div class="modal">
+    <h2>有平板想要投放</h2>
+    <p>請確認平板上顯示的號碼和這裡一樣</p>
+    <div class="big" id="askPin">--</div>
+    <div class="row">
+      <button class="ghost" id="denyBtn">拒絕</button>
+      <button class="ok" id="allowBtn">允許</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 投放端（iPad / Chromebook） ============ -->
+<main id="sender" class="hidden">
+  <div class="card">
+    <h1><span class="a">Ai</span>Play</h1>
+
+    <div id="sEnter" class="hidden">
+      <p class="sub">輸入電腦畫面上的 6 個數字</p>
+      <input id="pinInput" class="pin-input" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="______"><br>
+      <button id="connectBtn">連線</button>
+    </div>
+
+    <div id="sWait" class="hidden">
+      <p class="sub">請老師在電腦上按「允許」</p>
+      <div>電腦上會出現這個號碼：</div>
+      <div class="verify" id="verifyPin">--</div>
+    </div>
+
+    <div id="sReady" class="hidden">
+      <p class="sub">✅ 已經和電腦配對</p>
+      <button id="startBtn">▶ 開始投放</button>
+      <div class="tip">
+        跳出「螢幕共享」時，請選<b>「共享整個螢幕」</b>，切換到別的 App 才不會中斷。<br>
+        通知也會出現在電腦上，建議先開啟<b>勿擾模式</b>。
+      </div>
+    </div>
+
+    <div id="sLive" class="hidden">
+      <p class="sub"><span class="live-dot"></span>投放中，可以切換到要展示的 App 了</p>
+      <button id="stopBtn" class="danger">■ 停止投放</button>
+    </div>
+
+    <div class="status" id="sStatus"></div>
+  </div>
+</main>
+
+<footer>© AiPlay ・ 畫面只在兩台裝置之間直接傳送，不會被存下來</footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const show = (el, on = true) => el.classList.toggle('hidden', !on);
+  const PREFIX = 'touba-cast-v1-';               // PeerJS 公用伺服器上的 ID 前綴，避免和別人撞號
+  const params = new URLSearchParams(location.search);
+  const baseUrl = location.origin + location.pathname;
+  const rand6 = () => String(Math.floor(100000 + Math.random() * 900000));
+  const randPin = () => String(Math.floor(10 + Math.random() * 90));
+  const randKey = () => Math.random().toString(36).slice(2, 10);
+
+  const peerOptions = {
+    debug: 1,
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'turn:eu-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' },
+        { urls: 'turn:us-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' }
+      ]
+    }
+  };
+
+  function setStatus(el, text, cls = '') { el.textContent = text; el.className = 'status ' + cls; }
+
+  // ---------------- 路由 ----------------
+  if (params.has('c')) startSender(params.get('c'), params.get('k'));
+  else if (params.has('send')) startSender(null, null);
+  else if (params.has('receive')) startReceiver();
+  else {
+    show($('home'));
+    $('goReceive').onclick = () => { location.search = '?receive'; };
+    $('goSend').onclick = () => { location.search = '?send'; };
+  }
+
+  // =====================================================
+  //  接收端（電腦）
+  // =====================================================
+  function startReceiver() {
+    show($('receiver'));
+    let peer, code, key;
+    let senderConn = null;        // 已允許的平板連線
+    let currentCall = null;
+    let hideTimer;
+
+    function renderPairing() {
+      const url = `${baseUrl}?c=${code}&k=${key}`;
+      const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+      $('qr').innerHTML = qr.createImgTag(8, 0);
+      $('digits').innerHTML = code.split('').map(d => `<span>${d}</span>`).join('');
+      $('sendUrl').textContent = `${baseUrl}?send`;
+    }
+
+    function createPeer() {
+      if (peer) { try { peer.destroy(); } catch (e) {} }
+      code = rand6(); key = randKey();
+      setStatus($('rStatus'), '正在準備…');
+      peer = new Peer(PREFIX + code, peerOptions);
+      peer.on('open', () => { renderPairing(); setStatus($('rStatus'), '等待平板連線…'); });
+      peer.on('error', err => {
+        if (err.type === 'unavailable-id') return createPeer();   // 撞號就換一組
+        if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error') {
+          setStatus($('rStatus'), '連不上配對伺服器，請檢查網路後重新整理', 'err');
+        } else console.warn(err);
+      });
+      peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+      peer.on('connection', onConnection);
+      peer.on('call', onCall);
+    }
+
+    function onConnection(conn) {
+      const meta = conn.metadata || {};
+      conn.on('open', () => {
+        const accept = () => {
+          if (senderConn && senderConn !== conn) { try { senderConn.send({ type: 'kicked' }); senderConn.close(); } catch (e) {} }
+          senderConn = conn;
+          conn.send({ type: 'accepted' });
+          setStatus($('rStatus'), '✅ 已配對，等待平板按「開始投放」', 'ok');
+        };
+        if (meta.k && meta.k === key) accept();            // 掃 QR Code 的直接通過
+        else {                                             // 手動輸入代碼的要老師確認
+          $('askPin').textContent = meta.pin || '--';
+          show($('askModal'));
+          $('allowBtn').onclick = () => { show($('askModal'), false); accept(); };
+          $('denyBtn').onclick = () => { show($('askModal'), false); conn.send({ type: 'denied' }); setTimeout(() => conn.close(), 300); };
+        }
+      });
+      conn.on('data', msg => {
+        if (msg && msg.type === 'stopped' && conn === senderConn) endStage(false);
+      });
+      conn.on('close', () => {
+        if (conn === senderConn) { senderConn = null; endStage(false); setStatus($('rStatus'), '平板已離開，等待平板連線…'); }
+      });
+    }
+
+    function onCall(call) {
+      if (!senderConn || call.peer !== senderConn.peer) { call.close(); return; }   // 只接受已允許的平板
+      if (currentCall) currentCall.close();
+      currentCall = call;
+      call.answer();
+      show($('stage')); show($('waiting'));
+      call.on('stream', stream => {
+        const v = $('video');
+        v.srcObject = stream;
+        v.play().catch(() => {});
+        show($('waiting'), false);
+      });
+      call.on('close', () => { if (call === currentCall) endStage(false); });
+      call.on('error', () => { if (call === currentCall) endStage(false); });
+    }
+
+    function endStage(notify) {
+      if (notify && senderConn) { try { senderConn.send({ type: 'stop' }); } catch (e) {} }
+      if (currentCall) { const c = currentCall; currentCall = null; try { c.close(); } catch (e) {} }
+      $('video').srcObject = null;
+      show($('stage'), false);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (senderConn) setStatus($('rStatus'), '✅ 已配對，平板按「開始投放」就能再投一次', 'ok');
+    }
+
+    // 滑鼠移動才顯示按鈕
+    $('stage').addEventListener('mousemove', () => {
+      $('stage').classList.add('show-ui');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => $('stage').classList.remove('show-ui'), 2500);
+    });
+    $('fsBtn').onclick = () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else $('stage').requestFullscreen().catch(() => {});
+    };
+    $('endBtn').onclick = () => endStage(true);
+    $('newCode').onclick = () => {
+      if (senderConn) { try { senderConn.send({ type: 'kicked' }); senderConn.close(); } catch (e) {} senderConn = null; }
+      createPeer();
+    };
+
+    createPeer();
+  }
+
+  // =====================================================
+  //  投放端（iPad / Chromebook）
+  // =====================================================
+  function startSender(code, key) {
+    show($('sender'));
+    const st = $('sStatus');
+    let peer, conn, call, stream;
+    const pin = randPin();
+
+    function view(name) {
+      ['sEnter', 'sWait', 'sReady', 'sLive'].forEach(id => show($(id), id === name));
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      view(null);
+      setStatus(st, '這台裝置還不能分享螢幕。iPad 請更新到最新的 iPadOS，並用 Safari 開啟。', 'err');
+      return;
+    }
+
+    function connect(c, k) {
+      setStatus(st, '連線中…');
+      if (peer) { try { peer.destroy(); } catch (e) {} }
+      peer = new Peer(peerOptions);
+      peer.on('open', () => {
+        conn = peer.connect(PREFIX + c, { reliable: true, metadata: { k: k || '', pin } });
+        const timer = setTimeout(() => {
+          if (!conn.open) { setStatus(st, '找不到這個代碼，請確認電腦上的數字', 'err'); view('sEnter'); }
+        }, 8000);
+        conn.on('open', () => {
+          clearTimeout(timer);
+          if (k) setStatus(st, '等待電腦回應…');
+          else { $('verifyPin').textContent = pin; view('sWait'); setStatus(st, ''); }
+        });
+        conn.on('data', msg => {
+          if (!msg) return;
+          if (msg.type === 'accepted') { view('sReady'); setStatus(st, ''); }
+          else if (msg.type === 'denied') { view('sEnter'); setStatus(st, '電腦拒絕了這次連線', 'err'); }
+          else if (msg.type === 'stop') stopCast(false, '電腦已結束投放，想再投一次請按「開始投放」');
+          else if (msg.type === 'kicked') { stopCast(false); view('sEnter'); setStatus(st, '電腦已換了代碼或改由其他平板投放', 'err'); }
+        });
+        conn.on('close', () => { stopCast(false); view('sEnter'); setStatus(st, '和電腦的連線中斷了，請重新輸入代碼', 'err'); });
+      });
+      peer.on('error', err => {
+        if (err.type === 'peer-unavailable') { setStatus(st, '找不到這個代碼，請確認電腦上的數字', 'err'); view('sEnter'); }
+        else if (err.type === 'network' || err.type === 'server-error') setStatus(st, '連不上配對伺服器，請檢查網路', 'err');
+        else console.warn(err);
+      });
+    }
+
+    async function startCast() {
+      try {
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
+      } catch (e) {
+        setStatus(st, '沒有允許分享螢幕，請再按一次「開始投放」', 'err');
+        return;
+      }
+      const track = stream.getVideoTracks()[0];
+      if (track) {
+        track.contentHint = 'detail';
+        track.onended = () => stopCast(true, '已停止投放');
+      }
+      call = peer.call(conn.peer, stream);
+      call.on('close', () => stopCast(false));
+      view('sLive'); setStatus(st, '');
+    }
+
+    function stopCast(notify, msg) {
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      if (call) { const c = call; call = null; try { c.close(); } catch (e) {} }
+      if (notify && conn && conn.open) { try { conn.send({ type: 'stopped' }); } catch (e) {} }
+      if (conn && conn.open) view('sReady');
+      if (msg) setStatus(st, msg);
+    }
+
+    $('startBtn').onclick = startCast;
+    $('stopBtn').onclick = () => stopCast(true, '已停止投放，想再投一次請按「開始投放」');
+    $('pinInput').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+    $('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('connectBtn').click(); });
+    $('connectBtn').onclick = () => {
+      const v = $('pinInput').value.trim();
+      if (!/^\d{6}$/.test(v)) { setStatus(st, '請輸入 6 個數字', 'err'); return; }
+      connect(v, null);
+    };
+
+    if (code) { view(null); connect(code, key); }
+    else view('sEnter');
+  }
+})();
+</script>
+</body>
+</html>
