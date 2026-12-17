@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AiPlay｜iPad 畫面一掃就上大螢幕</title>
+<title>AiPlay｜Chromebook、iPad 畫面一掃就上大螢幕</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
@@ -88,6 +88,57 @@
   .tip { background: #fff4ea; border-radius: 14px; padding: 14px 18px; text-align: left; color: #7a4a2a; font-size: 16px; margin-top: 24px; line-height: 1.7; }
   .verify { font-size: 56px; font-weight: 800; color: var(--primary-dark); letter-spacing: 6px; }
 
+  /* 首頁 */
+  main.home { display: block; flex: 1 0 auto; padding: 0; position: relative; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; z-index: 0; pointer-events: none; }
+  .b1 { width: 420px; height: 420px; background: #ffd2b8; top: -120px; left: -100px; }
+  .b2 { width: 360px; height: 360px; background: #c9ecd9; bottom: -80px; right: -80px; }
+  .b3 { width: 260px; height: 260px; background: #d8e6ff; top: 30%; right: 30%; opacity: .4; }
+  .home-wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 56px 32px 24px; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+  .badge { display: inline-block; background: #fff; border: 2px solid #ffd8c2; color: var(--primary-dark); padding: 6px 16px; border-radius: 999px; font-size: 15px; font-weight: 700; }
+  .logo { font-size: 84px; line-height: 1; margin: 18px 0 12px; letter-spacing: -1px; font-weight: 900; }
+  .logo .a { background: linear-gradient(135deg, #ff9a5c, #ff5e3a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: 22px; color: #5a534b; margin: 0 0 32px; line-height: 1.6; }
+  .roles { display: flex; flex-direction: column; gap: 14px; max-width: 460px; }
+  .role {
+    display: flex; align-items: center; gap: 16px; text-align: left; width: 100%;
+    background: #fff; color: var(--ink); border-radius: 22px; padding: 18px 22px;
+    border: 2px solid transparent; box-shadow: 0 8px 24px rgba(80, 50, 20, .08);
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .role:hover { background: #fff; transform: translateY(-2px); border-color: #ffb894; box-shadow: 0 14px 32px rgba(255, 122, 69, .18); }
+  .role.green:hover { border-color: #8fd6b1; box-shadow: 0 14px 32px rgba(47, 168, 107, .18); }
+  .role-ico { width: 60px; height: 60px; flex: none; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 32px; background: linear-gradient(135deg, #ffe3d3, #ffc7a8); }
+  .role.green .role-ico { background: linear-gradient(135deg, #dcf5e7, #b4e8cc); }
+  .role-txt { flex: 1; display: flex; flex-direction: column; }
+  .role-txt b { font-size: 22px; }
+  .role-txt small { font-size: 15px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+  .arrow { font-size: 26px; color: var(--primary); transition: transform .15s; }
+  .role.green .arrow { color: var(--ok); }
+  .role:hover .arrow { transform: translateX(4px); }
+  .hero-art { filter: drop-shadow(0 20px 30px rgba(80, 50, 20, .15)); }
+  .waves path { animation: wave 1.8s infinite; opacity: 0; }
+  .waves path:nth-child(2) { animation-delay: .3s; }
+  .waves path:nth-child(3) { animation-delay: .6s; }
+  @keyframes wave { 0% { opacity: .15; } 30% { opacity: 1; } 100% { opacity: .15; } }
+  .tablet { animation: float 3s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-6px); } }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 56px; }
+  .step { display: flex; gap: 14px; background: rgba(255,255,255,.8); backdrop-filter: blur(6px); border-radius: 20px; padding: 20px; box-shadow: 0 6px 20px rgba(80, 50, 20, .06); }
+  .step .num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+  .step b { font-size: 18px; }
+  .step p { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 28px; }
+  .chips span { background: #fff; border-radius: 999px; padding: 8px 16px; font-size: 15px; color: #5a534b; box-shadow: 0 3px 10px rgba(80, 50, 20, .06); }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; text-align: center; }
+    .roles { margin: 0 auto; }
+    .hero-art { max-width: 380px; margin: 0 auto; order: -1; }
+    .logo { font-size: 64px; }
+    .steps { grid-template-columns: 1fr; }
+  }
+
   footer { text-align: center; color: var(--muted); font-size: 14px; padding: 16px; }
   footer a { color: var(--muted); }
 </style>
@@ -95,15 +146,74 @@
 <body>
 
 <!-- ============ 首頁：選角色 ============ -->
-<main id="home" class="hidden">
-  <div class="card">
-    <h1><span class="a">Ai</span>Play</h1>
-    <p class="sub">隔空投影｜iPad 畫面，一掃就上大螢幕</p>
-    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
-      <button id="goReceive">💻 用這台電腦接收</button>
-      <button id="goSend" class="ok">📱 從這台平板投放</button>
-    </div>
-    <p class="sub" style="margin-top:24px;font-size:15px">兩邊都不用安裝程式，也不必在同一個網路。</p>
+<main id="home" class="hidden home">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="home-wrap">
+    <section class="hero">
+      <div class="hero-text">
+        <span class="badge">📡 隔空投影・免安裝</span>
+        <h1 class="logo"><span class="a">Ai</span>Play</h1>
+        <p class="lead">隔空投影｜Chromebook、iPad 畫面，<br>一掃就上大螢幕</p>
+
+        <div class="roles">
+          <button class="role" id="goReceive">
+            <span class="role-ico">💻</span>
+            <span class="role-txt"><b>用這台電腦接收</b><small>在教室電腦打開，顯示 QR Code</small></span>
+            <span class="arrow">→</span>
+          </button>
+          <button class="role green" id="goSend">
+            <span class="role-ico">📱</span>
+            <span class="role-txt"><b>從這台平板投放</b><small>Chromebook、iPad 輸入代碼</small></span>
+            <span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 420 320" width="100%">
+          <!-- 大螢幕 -->
+          <rect x="150" y="30" width="250" height="160" rx="14" fill="#2d2a26"/>
+          <rect x="162" y="42" width="226" height="136" rx="6" fill="#fff4ea"/>
+          <rect x="178" y="58" width="90" height="12" rx="6" fill="#ff7a45"/>
+          <rect x="178" y="80" width="190" height="8" rx="4" fill="#ffd8c2"/>
+          <rect x="178" y="96" width="150" height="8" rx="4" fill="#ffd8c2"/>
+          <circle cx="210" cy="142" r="20" fill="#2fa86b" opacity=".85"/>
+          <rect x="245" y="126" width="56" height="34" rx="6" fill="#6aa9ff" opacity=".8"/>
+          <rect x="315" y="126" width="56" height="34" rx="6" fill="#ffc53d" opacity=".9"/>
+          <rect x="262" y="190" width="26" height="30" fill="#2d2a26"/>
+          <rect x="230" y="218" width="90" height="10" rx="5" fill="#2d2a26"/>
+          <!-- 訊號 -->
+          <g class="waves" fill="none" stroke="#ff7a45" stroke-width="5" stroke-linecap="round">
+            <path d="M118 196 q14 -14 0 -28"/>
+            <path d="M132 206 q26 -24 0 -48"/>
+            <path d="M146 216 q38 -34 0 -68"/>
+          </g>
+          <!-- 平板 -->
+          <g class="tablet">
+            <rect x="20" y="150" width="100" height="140" rx="14" fill="#2d2a26"/>
+            <rect x="28" y="160" width="84" height="116" rx="6" fill="#fff4ea"/>
+            <rect x="36" y="170" width="40" height="7" rx="3.5" fill="#ff7a45"/>
+            <rect x="36" y="184" width="66" height="5" rx="2.5" fill="#ffd8c2"/>
+            <circle cx="50" cy="222" r="12" fill="#2fa86b" opacity=".85"/>
+            <rect x="68" y="212" width="34" height="20" rx="4" fill="#6aa9ff" opacity=".8"/>
+            <rect x="36" y="244" width="66" height="20" rx="4" fill="#ffc53d" opacity=".9"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="steps">
+      <div class="step"><span class="num">1</span><div><b>電腦打開 AiPlay</b><p>按「用這台電腦接收」，畫面出現 QR Code</p></div></div>
+      <div class="step"><span class="num">2</span><div><b>平板掃描 QR Code</b><p>用相機掃描，或輸入 6 個數字</p></div></div>
+      <div class="step"><span class="num">3</span><div><b>按「開始投放」</b><p>選「共享整個螢幕」，畫面就上大螢幕</p></div></div>
+    </section>
+
+    <section class="chips">
+      <span>✅ 不用安裝程式</span>
+      <span>🌐 不必同一個網路</span>
+      <span>🔒 畫面不會被存下來</span>
+      <span>🧑‍🏫 平板不用登入</span>
+    </section>
   </div>
 </main>
 
