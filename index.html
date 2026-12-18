@@ -128,8 +128,13 @@
   .tile video { width: 100%; height: 100%; object-fit: contain; display: block; }
   .tile .tag { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.55); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 15px; font-weight: 700; pointer-events: none; }
   .tiles.n1 .tag { display: none; }
-  .tile .x { position: absolute; top: 8px; right: 8px; font-size: 15px; padding: 6px 12px; background: rgba(229,72,77,.85); opacity: 0; transition: opacity .3s; }
-  .stage.show-ui .tile .x { opacity: 1; }
+  .tile-btns { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity .3s; z-index: 1; }
+  .stage.show-ui .tile-btns { opacity: 1; }
+  .tile-btns button { font-size: 15px; padding: 6px 12px; background: rgba(40,40,44,.85); }
+  .tile-btns .x { background: rgba(229,72,77,.85); }
+  .net-badge { font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 999px; margin-right: 8px; }
+  .net-badge.on { background: #e9f7ef; color: #1f7a4c; }
+  .net-badge.off { background: #fff1e6; color: #b35a1f; }
   .tile .wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 20px; pointer-events: none; }
 
   #ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; touch-action: none; }
@@ -284,7 +289,7 @@
   <div class="r-wrap">
     <header class="r-top">
       <div class="mini-logo"><span class="a">Ai</span>Play</div>
-      <button class="ghost" id="newCode">🔄 換一組代碼</button>
+      <div><span class="net-badge" id="netBadge"></span><button class="ghost" id="newCode">🔄 換一組代碼</button></div>
     </header>
     <p class="r-sub">用 Chromebook 或 iPad 的相機掃描 QR Code，再按「開始投放」</p>
     <div class="r-card">
@@ -406,17 +411,41 @@
   const randPin = () => String(Math.floor(10 + Math.random() * 90));
   const randKey = () => Math.random().toString(36).slice(2, 10);
 
+  // 跨網段需要中繼伺服器（TURN）。部署 gas/Code.gs 之後，把 Google Apps Script 網頁應用程式的網址貼在這裡。
+  const TURN_API = '';
+
   const peerOptions = {
     debug: 1,
     config: {
       iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'turn:eu-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' },
-        { urls: 'turn:us-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' }
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        { urls: 'stun:stun.l.google.com:19302' }
       ]
     }
   };
+
+  // 向 Apps Script 拿一組暫時的中繼伺服器帳密（拿不到就只能同網段）
+  let iceReady = null, hasTurn = false;
+  function loadIce() {
+    if (!iceReady) iceReady = (async () => {
+      if (!TURN_API) return;
+      try {
+        const ctl = new AbortController();
+        const t = setTimeout(() => ctl.abort(), 8000);
+        const res = await fetch(TURN_API, { signal: ctl.signal });
+        clearTimeout(t);
+        const j = await res.json();
+        let list = j.iceServers || j;
+        if (!Array.isArray(list)) list = [list];
+        list = list.filter(s => s && s.urls);
+        if (list.length) {
+          peerOptions.config.iceServers = peerOptions.config.iceServers.concat(list);
+          hasTurn = list.some(s => [].concat(s.urls).some(u => /^turns?:/.test(u)));
+        }
+      } catch (e) { console.warn('拿不到中繼伺服器', e); }
+    })();
+    return iceReady;
+  }
 
   function setStatus(el, text, cls = '') { el.textContent = text; el.className = 'status ' + cls; }
   function safe(fn) { try { fn(); } catch (e) {} }
@@ -454,10 +483,13 @@
       $('sendUrl').textContent = `${baseUrl}?send`;
     }
 
-    function createPeer() {
+    async function createPeer() {
       if (peer) safe(() => peer.destroy());
       code = rand6(); key = randKey();
       setStatus($('rStatus'), '正在準備…');
+      await loadIce();
+      $('netBadge').textContent = hasTurn ? '🌐 跨網段：已開啟' : '🏠 只能同網段';
+      $('netBadge').className = 'net-badge ' + (hasTurn ? 'on' : 'off');
       peer = new Peer(PREFIX + code, peerOptions);
       peer.on('open', () => { renderPairing(); renderList(); });
       peer.on('error', err => {
@@ -515,7 +547,11 @@
         if (meta.k && meta.k === key) accept(conn);              // 掃 QR Code 的直接通過
         else { pending.push({ conn, pin: meta.pin }); nextAsk(); } // 手動輸入代碼的要老師確認
       });
-      conn.on('data', msg => { if (msg && msg.type === 'stopped') removeTile(conn.peer, false); });
+      conn.on('data', msg => {
+        if (!msg) return;
+        if (msg.type === 'stopped') removeTile(conn.peer, false);
+        else if (msg.type === 'orient') { const s = senders.get(conn.peer); if (s) { s.angle = msg.angle; fitVideo(s); } }
+      });
       conn.on('close', () => {
         removeTile(conn.peer, false);
         senders.delete(conn.peer);
@@ -536,7 +572,7 @@
         const v = s.tile && s.tile.querySelector('video');
         if (!v) return;
         v.srcObject = stream; v.play().catch(() => {});
-        s.tile.querySelector('.wait').remove();
+        const w = s.tile.querySelector('.wait'); if (w) w.remove();
       });
       call.on('close', () => { if (s.call === call) removeTile(call.peer, false); });
       call.on('error', () => { if (s.call === call) removeTile(call.peer, false); });
@@ -546,11 +582,39 @@
     function makeTile(s) {
       const t = document.createElement('div');
       t.className = 'tile';
-      t.innerHTML = `<video autoplay playsinline muted></video><div class="wait">平板 ${s.n} 連線中…</div><span class="tag">平板 ${s.n}</span><button class="x">✕ 結束</button>`;
+      t.innerHTML = `<video autoplay playsinline muted></video><div class="wait">平板 ${s.n} 連線中…</div><span class="tag">平板 ${s.n}</span><div class="tile-btns"><button class="rot">🔄 旋轉</button><button class="x">✕ 結束</button></div>`;
       const id = s.conn.peer;
       t.onclick = () => { if (liveCount() > 1) { focusId = focusId === id ? null : id; layout(); } };
       t.querySelector('.x').onclick = e => { e.stopPropagation(); removeTile(id, true); };
+      t.querySelector('.rot').onclick = e => {
+        e.stopPropagation();
+        rotFix = (rotFix + 90) % 360;                 // 記住老師的選擇，下次自動套用
+        localStorage.setItem('aiplay-rot-fix', rotFix);
+        senders.forEach(fitVideo);
+      };
+      const v = t.querySelector('video');
+      v.addEventListener('loadedmetadata', () => fitVideo(s));
+      v.addEventListener('resize', () => fitVideo(s));   // iPad 轉向時畫面尺寸會變
       return t;
+    }
+
+    // ---------- 畫面方向 ----------
+    // iPad 橫拿、但傳來的畫面是直的 → 自動轉正；轉錯了按「🔄 旋轉」修正，會被記住
+    let rotFix = (parseInt(localStorage.getItem('aiplay-rot-fix'), 10) || 0) % 360;
+    function fitVideo(s) {
+      if (!s || !s.tile) return;
+      const v = s.tile.querySelector('video');
+      const vw = v.videoWidth, vh = v.videoHeight;
+      const a = ((s.angle || 0) % 360 + 360) % 360;
+      let rot = 0;
+      if (vw && vh && vh > vw && (a === 90 || a === 270)) rot = a === 90 ? 270 : 90;
+      rot = (rot + rotFix) % 360;
+      if (rot % 180) {
+        const W = s.tile.clientWidth, H = s.tile.clientHeight;
+        Object.assign(v.style, { position: 'absolute', left: '50%', top: '50%', width: H + 'px', height: W + 'px', transform: `translate(-50%, -50%) rotate(${rot}deg)` });
+      } else {
+        Object.assign(v.style, { position: '', left: '', top: '', width: '', height: '', transform: rot ? `rotate(${rot}deg)` : '' });
+      }
     }
 
     function removeTile(id, notify) {
@@ -577,6 +641,7 @@
       if (live.length < 2) focusId = null;
       tilesEl.className = `tiles n${Math.min(live.length, 4)}${focusId ? ' focus' : ''}`;
       live.forEach(([id, s]) => { tilesEl.appendChild(s.tile); s.tile.classList.toggle('focused', id === focusId); });
+      live.forEach(([, s]) => fitVideo(s));
       resizeInk();
     }
 
@@ -621,7 +686,7 @@
     });
     $('undoBtn').onclick = () => { strokes.pop(); redraw(); };
     $('clearBtn').onclick = () => { strokes = []; redraw(); };
-    window.addEventListener('resize', () => { if (!stage.classList.contains('hidden')) resizeInk(); });
+    window.addEventListener('resize', () => { if (!stage.classList.contains('hidden')) { senders.forEach(fitVideo); resizeInk(); } });
 
     // ---------- 按鈕 ----------
     stage.addEventListener('pointermove', () => {
@@ -664,9 +729,20 @@
 
     function backToEnter(msg) { view('sEnter'); setStatus(st, msg, 'err'); }
 
-    function connect(c, k) {
+    // 告訴電腦這台平板現在是直拿還是橫拿，電腦會自動把畫面轉正
+    function screenAngle() {
+      if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
+      if (typeof window.orientation === 'number') return window.orientation;
+      return 0;
+    }
+    function sendOrient() { if (conn && conn.open) safe(() => conn.send({ type: 'orient', angle: screenAngle() })); }
+    if (screen.orientation) screen.orientation.addEventListener('change', sendOrient);
+    window.addEventListener('orientationchange', sendOrient);
+
+    async function connect(c, k) {
       view('sConn'); setStatus(st, '');
       if (peer) safe(() => peer.destroy());
+      await loadIce();
       peer = new Peer(peerOptions);
       peer.on('open', () => {
         conn = peer.connect(PREFIX + c, { reliable: true, metadata: { k: k || '', pin } });
@@ -704,6 +780,7 @@
         track.contentHint = 'detail';
         track.onended = () => stopCast(true, '已停止投放');
       }
+      sendOrient();
       call = peer.call(conn.peer, stream);
       call.on('close', () => stopCast(false));
       view('sLive'); setStatus(st, '');
