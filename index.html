@@ -94,6 +94,16 @@
   /* ---------- 接收端 ---------- */
   .r-wrap { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 28px 32px; }
   .r-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .top-left { display: flex; align-items: center; gap: 14px; }
+  .home-btn {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: var(--ink);
+    background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px;
+    font-size: 17px; font-weight: 700; box-shadow: 0 3px 10px rgba(80, 50, 20, .06); transition: border-color .15s, transform .1s;
+  }
+  .home-btn:hover { border-color: #ffb894; }
+  .home-btn:active { transform: scale(.97); }
+  .s-top { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .s-top .home-btn { justify-self: start; }
   .r-sub { text-align: center; font-size: 24px; font-weight: 700; margin: 8px 0 24px; }
   .r-card {
     display: grid; grid-template-columns: auto auto 1fr; gap: 36px; align-items: center;
@@ -288,7 +298,7 @@
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
   <div class="r-wrap">
     <header class="r-top">
-      <a class="mini-logo" href="./" title="回首頁"><span class="a">Ai</span>Play</a>
+      <div class="top-left"><a class="home-btn go-home" href="./">🏠 首頁</a><a class="mini-logo go-home" href="./" title="回首頁"><span class="a">Ai</span>Play</a></div>
       <div><span class="net-badge" id="netBadge"></span><button class="ghost" id="newCode">🔄 換一組代碼</button></div>
     </header>
     <p class="r-sub">用 Chromebook 或 iPad 的相機掃描 QR Code，再按「開始投放」</p>
@@ -335,6 +345,7 @@
   </div>
 
   <div class="bar">
+    <button id="homeBtn" class="go-home">🏠 首頁</button>
     <button id="addBtn">📱 加入平板</button>
     <button id="penBtn">✏️ 畫筆</button>
     <button id="fsBtn">⛶ 全螢幕</button>
@@ -358,7 +369,7 @@
 <main id="sender" class="hidden">
   <div class="blob b1"></div><div class="blob b2"></div>
   <div class="s-wrap">
-    <a class="mini-logo" href="./" title="回首頁"><span class="a">Ai</span>Play</a>
+    <div class="s-top"><a class="home-btn go-home" href="./">🏠 首頁</a><a class="mini-logo go-home" href="./" title="回首頁"><span class="a">Ai</span>Play</a><span class="s-top-space"></span></div>
     <div class="s-card">
 
       <div id="sEnter" class="hidden">
@@ -652,7 +663,7 @@
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         return;
       }
-      show(stage);
+      if (stage.classList.contains('hidden')) { show(stage); showUI(6000); }   // 剛開始投影時先讓按鈕多停留一下
       if (live.length < 2) focusId = null;
       tilesEl.className = `tiles n${Math.min(live.length, 4)}${focusId ? ' focus' : ''}`;
       live.forEach(([id, s]) => { tilesEl.appendChild(s.tile); s.tile.classList.toggle('focused', id === focusId); });
@@ -704,11 +715,14 @@
     window.addEventListener('resize', () => { if (!stage.classList.contains('hidden')) { senders.forEach(fitVideo); resizeInk(); } });
 
     // ---------- 按鈕 ----------
-    stage.addEventListener('pointermove', () => {
+    // 移動滑鼠或點一下畫面（觸控大螢幕）就顯示按鈕，幾秒後自動收起
+    function showUI(ms = 3000) {
       stage.classList.add('show-ui');
       clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => stage.classList.remove('show-ui'), 2500);
-    });
+      hideTimer = setTimeout(() => stage.classList.remove('show-ui'), ms);
+    }
+    stage.addEventListener('pointermove', () => showUI());
+    stage.addEventListener('pointerdown', () => showUI());
     $('fsBtn').onclick = () => {
       if (document.fullscreenElement) document.exitFullscreen();
       else document.documentElement.requestFullscreen().catch(() => {});   // 整頁全螢幕，「允許」視窗才看得到
@@ -722,9 +736,12 @@
       createPeer();
     };
     // 有平板連著時，點 AiPlay 回首頁要先確認
-    document.querySelector('#receiver .mini-logo').addEventListener('click', e => {
-      if (senders.size && !confirm('回首頁會中斷所有平板的連線，確定嗎？')) e.preventDefault();
-    });
+    document.querySelectorAll('#receiver .go-home, #homeBtn').forEach(el => el.addEventListener('click', e => {
+      e.preventDefault();
+      if (senders.size && !confirm('回首頁會中斷所有平板的連線，確定嗎？')) return;
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      location.href = './';
+    }));
 
     createPeer();
   }
@@ -826,6 +843,13 @@
 
     $('startBtn').onclick = startCast;
     $('stopBtn').onclick = () => stopCast(true, '已停止投放');
+    // 投放中按「首頁」要先確認，避免不小心中斷
+    document.querySelectorAll('#sender .go-home').forEach(el => el.addEventListener('click', e => {
+      e.preventDefault();
+      if (stream && !confirm('回首頁會停止投放，確定嗎？')) return;
+      stopCast(true);
+      location.href = './';
+    }));
     $('pinInput').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
     $('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('connectBtn').click(); });
     $('connectBtn').onclick = () => {
