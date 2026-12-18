@@ -521,7 +521,8 @@
       if (senders.has(conn.peer) || !conn.open) return;
       const n = freeNumber();
       if (!n) { safe(() => conn.send({ type: 'full' })); setTimeout(() => safe(() => conn.close()), 300); return; }
-      senders.set(conn.peer, { conn, n, call: null, tile: null });
+      const meta = conn.metadata || {};
+      senders.set(conn.peer, { conn, n, call: null, tile: null, dev: meta.dev, angle: meta.angle, landscape: meta.landscape });
       conn.send({ type: 'accepted', n });
       renderList();
     }
@@ -549,7 +550,10 @@
       conn.on('data', msg => {
         if (!msg) return;
         if (msg.type === 'stopped') removeTile(conn.peer, false);
-        else if (msg.type === 'orient') { const s = senders.get(conn.peer); if (s) { s.angle = msg.angle; fitVideo(s); } }
+        else if (msg.type === 'orient') {
+          const s = senders.get(conn.peer);
+          if (s) { s.angle = msg.angle; s.landscape = msg.landscape; if (msg.dev) s.dev = msg.dev; fitVideo(s); }
+        }
       });
       conn.on('close', () => {
         removeTile(conn.peer, false);
@@ -581,15 +585,16 @@
     function makeTile(s) {
       const t = document.createElement('div');
       t.className = 'tile';
-      t.innerHTML = `<video autoplay playsinline muted></video><div class="wait">平板 ${s.n} 連線中…</div><span class="tag">平板 ${s.n}</span><div class="tile-btns"><button class="rot">🔄 旋轉</button><button class="x">✕ 結束</button></div>`;
+      const devName = DEV_NAME[s.dev] ? `・${DEV_NAME[s.dev]}` : '';
+      t.innerHTML = `<video autoplay playsinline muted></video><div class="wait">平板 ${s.n} 連線中…</div><span class="tag">平板 ${s.n}${devName}</span><div class="tile-btns"><button class="rot">🔄 旋轉</button><button class="x">✕ 結束</button></div>`;
       const id = s.conn.peer;
       t.onclick = () => { if (liveCount() > 1) { focusId = focusId === id ? null : id; layout(); } };
       t.querySelector('.x').onclick = e => { e.stopPropagation(); removeTile(id, true); };
       t.querySelector('.rot').onclick = e => {
         e.stopPropagation();
-        rotFix = (rotFix + 90) % 360;                 // 記住老師的選擇，下次自動套用
-        localStorage.setItem('aiplay-rot-fix', rotFix);
-        senders.forEach(fitVideo);
+        const k = fixKey(s);                          // 依「裝置類型＋拿法」分開記住老師的選擇
+        localStorage.setItem(k, (getFix(s) + 90) % 360);
+        senders.forEach(o => { if (fixKey(o) === k) fitVideo(o); });
       };
       const v = t.querySelector('video');
       v.addEventListener('loadedmetadata', () => fitVideo(s));
@@ -598,16 +603,26 @@
     }
 
     // ---------- 畫面方向 ----------
-    // iPad 橫拿、但傳來的畫面是直的 → 自動轉正；轉錯了按「🔄 旋轉」修正，會被記住
-    let rotFix = (parseInt(localStorage.getItem('aiplay-rot-fix'), 10) || 0) % 360;
+    // 平板回報裝置類型和拿法，電腦自動轉正；還是不對就按「🔄 旋轉」，會依裝置類型分開記住
+    localStorage.removeItem('aiplay-rot-fix');       // 舊版「全部共用」的記憶會讓 iPhone 也跟著轉，清掉
+    const DEV_NAME = { ipad: 'iPad', iphone: 'iPhone', chromebook: 'Chromebook', android: 'Android' };
+    const normAngle = a => ((Number(a) || 0) % 360 + 360) % 360;
+    const fixKey = s => `aiplay-rot-${s.dev || 'other'}-${s.landscape ? 'land' : 'port'}`;
+    const getFix = s => (parseInt(localStorage.getItem(fixKey(s)), 10) || 0) % 360;
+    function autoRot(s, vw, vh) {
+      if (!(vw && vh && vh > vw)) return 0;           // 傳來的畫面本來就是橫的 → 不用轉
+      const a = normAngle(s.angle);
+      // 平板橫拿、畫面卻是直的 → 轉成橫的。iPad 實測要轉 270 度
+      const landscape = s.landscape != null ? s.landscape : (a === 90 || a === 270 || s.dev === 'ipad');
+      if (!landscape) return 0;
+      if (s.dev === 'ipad') return 270;
+      return a === 270 ? 90 : 270;
+    }
     function fitVideo(s) {
       if (!s || !s.tile) return;
       const v = s.tile.querySelector('video');
       const vw = v.videoWidth, vh = v.videoHeight;
-      const a = ((s.angle || 0) % 360 + 360) % 360;
-      let rot = 0;
-      if (vw && vh && vh > vw && (a === 90 || a === 270)) rot = a === 90 ? 270 : 90;
-      rot = (rot + rotFix) % 360;
+      const rot = (autoRot(s, vw, vh) + getFix(s)) % 360;
       if (rot % 180) {
         const W = s.tile.clientWidth, H = s.tile.clientHeight;
         Object.assign(v.style, { position: 'absolute', left: '50%', top: '50%', width: H + 'px', height: W + 'px', transform: `translate(-50%, -50%) rotate(${rot}deg)` });
@@ -695,7 +710,7 @@
     });
     $('fsBtn').onclick = () => {
       if (document.fullscreenElement) document.exitFullscreen();
-      else stage.requestFullscreen().catch(() => {});
+      else document.documentElement.requestFullscreen().catch(() => {});   // 整頁全螢幕，「允許」視窗才看得到
     };
     $('addBtn').onclick = () => { const on = $('qrPop').classList.contains('hidden'); show($('qrPop'), on); $('addBtn').classList.toggle('active', on); };
     $('endBtn').onclick = () => { [...senders.keys()].forEach(id => removeTile(id, true)); };
@@ -734,7 +749,18 @@
       if (typeof window.orientation === 'number') return window.orientation;
       return 0;
     }
-    function sendOrient() { if (conn && conn.open) safe(() => conn.send({ type: 'orient', angle: screenAngle() })); }
+    function deviceKind() {
+      const ua = navigator.userAgent;
+      if (/iPhone|iPod/.test(ua)) return 'iphone';
+      if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ipad';  // 新版 iPad 會假裝是 Mac
+      if (/CrOS/.test(ua)) return 'chromebook';
+      if (/Android/.test(ua)) return 'android';
+      return 'other';
+    }
+    const isLandscape = () => window.innerWidth > window.innerHeight;
+    function sendOrient() {
+      if (conn && conn.open) safe(() => conn.send({ type: 'orient', angle: screenAngle(), landscape: isLandscape(), dev: deviceKind() }));
+    }
     if (screen.orientation) screen.orientation.addEventListener('change', sendOrient);
     window.addEventListener('orientationchange', sendOrient);
 
@@ -744,7 +770,7 @@
       await loadIce();
       peer = new Peer(peerOptions);
       peer.on('open', () => {
-        conn = peer.connect(PREFIX + c, { reliable: true, metadata: { k: k || '', pin } });
+        conn = peer.connect(PREFIX + c, { reliable: true, metadata: { k: k || '', pin, dev: deviceKind(), angle: screenAngle(), landscape: isLandscape() } });
         const timer = setTimeout(() => { if (!conn.open) backToEnter('找不到這個代碼，請確認電腦上的數字'); }, 8000);
         conn.on('open', () => {
           clearTimeout(timer);
