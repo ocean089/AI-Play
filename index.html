@@ -19,14 +19,7 @@
     background: var(--bg); color: var(--ink);
     display: flex; flex-direction: column; min-height: 100%;
   }
-  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
-  .card {
-    background: var(--card); border-radius: var(--radius); padding: 36px 40px;
-    box-shadow: 0 10px 40px rgba(80, 50, 20, .08); max-width: 760px; width: 100%; text-align: center;
-  }
-  h1 { margin: 0 0 6px; font-size: 40px; letter-spacing: 1px; }
-  h1 .a { color: var(--primary); }
-  .sub { color: var(--muted); margin: 0 0 28px; font-size: 18px; }
+  main { flex: 1 0 auto; position: relative; overflow: hidden; }
   .hidden { display: none !important; }
   button {
     font: inherit; font-size: 22px; font-weight: 700; border: 0; cursor: pointer;
@@ -35,70 +28,35 @@
   }
   button:hover { background: var(--primary-dark); }
   button:active { transform: scale(.97); }
-  button.ghost { background: transparent; color: var(--muted); font-size: 16px; padding: 8px 16px; font-weight: 500; }
-  button.ghost:hover { color: var(--ink); background: #f4ece0; }
+  button.ghost { background: rgba(255,255,255,.7); color: var(--muted); font-size: 16px; padding: 8px 18px; font-weight: 600; }
+  button.ghost:hover { color: var(--ink); background: #fff; }
   button.danger { background: var(--danger); }
+  button.danger:hover { background: #c93a3f; }
   button.ok { background: var(--ok); }
-  button:disabled { opacity: .5; cursor: default; }
+  button.ok:hover { background: #258a57; }
 
-  /* 接收端 */
-  .pair { display: flex; gap: 40px; align-items: center; justify-content: center; flex-wrap: wrap; }
-  .qr { background: #fff; padding: 12px; border-radius: 16px; border: 2px solid var(--line); line-height: 0; }
-  .qr img { width: 260px; height: 260px; image-rendering: pixelated; }
-  .code-box { text-align: left; }
-  .code-label { color: var(--muted); font-size: 16px; margin-bottom: 6px; }
-  .digits { display: flex; gap: 8px; }
-  .digits span {
-    width: 52px; height: 68px; border-radius: 12px; background: #fff4ea; border: 2px solid #ffd8c2;
-    display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; color: var(--primary-dark);
-  }
-  .url { margin-top: 14px; color: var(--muted); font-size: 15px; word-break: break-all; }
-  .status { margin-top: 24px; font-size: 18px; color: var(--muted); min-height: 1.5em; }
-  .status.ok { color: var(--ok); font-weight: 700; }
-  .status.err { color: var(--danger); }
-
-  .stage { position: fixed; inset: 0; background: #000; z-index: 10; }
-  .stage video { width: 100%; height: 100%; object-fit: contain; background: #000; }
-  .stage .bar {
-    position: absolute; right: 20px; bottom: 20px; display: flex; gap: 12px;
-    transition: opacity .3s; opacity: 0;
-  }
-  .stage.show-ui .bar { opacity: 1; }
-  .stage .bar button { font-size: 18px; padding: 12px 24px; background: rgba(255,255,255,.18); backdrop-filter: blur(6px); }
-  .stage .bar button.danger { background: rgba(229,72,77,.85); }
-  .stage .waiting {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    color: #ddd; font-size: 24px; pointer-events: none;
-  }
-
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 20; }
-  .modal { background: #fff; border-radius: var(--radius); padding: 32px 40px; text-align: center; max-width: 440px; }
-  .modal h2 { margin: 0 0 8px; }
-  .modal .big { font-size: 64px; font-weight: 800; color: var(--primary-dark); letter-spacing: 6px; margin: 12px 0; }
-  .modal .row { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
-
-  /* 投放端 */
-  .pin-input {
-    font: inherit; font-size: 40px; letter-spacing: 12px; text-align: center; width: 300px;
-    padding: 12px; border-radius: 16px; border: 3px solid var(--line); outline: none; margin-bottom: 20px;
-  }
-  .pin-input:focus { border-color: var(--primary); }
-  .live-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--danger); margin-right: 8px; animation: blink 1.2s infinite; }
-  @keyframes blink { 50% { opacity: .2; } }
-  .tip { background: #fff4ea; border-radius: 14px; padding: 14px 18px; text-align: left; color: #7a4a2a; font-size: 16px; margin-top: 24px; line-height: 1.7; }
-  .verify { font-size: 56px; font-weight: 800; color: var(--primary-dark); letter-spacing: 6px; }
-
-  /* 首頁 */
-  main.home { display: block; flex: 1 0 auto; padding: 0; position: relative; overflow: hidden; }
+  /* 共用：背景色塊、小 Logo */
   .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; z-index: 0; pointer-events: none; }
   .b1 { width: 420px; height: 420px; background: #ffd2b8; top: -120px; left: -100px; }
   .b2 { width: 360px; height: 360px; background: #c9ecd9; bottom: -80px; right: -80px; }
   .b3 { width: 260px; height: 260px; background: #d8e6ff; top: 30%; right: 30%; opacity: .4; }
+  .mini-logo { font-size: 30px; font-weight: 900; letter-spacing: -.5px; }
+  .a { background: linear-gradient(135deg, #ff9a5c, #ff5e3a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .status { margin-top: 18px; font-size: 18px; color: var(--muted); min-height: 1.5em; text-align: center; }
+  .status.ok { color: var(--ok); font-weight: 700; }
+  .status.err { color: var(--danger); font-weight: 700; }
+  .digits { display: flex; gap: 8px; }
+  .digits span {
+    width: 58px; height: 74px; border-radius: 14px; background: #fff; border: 2px solid #ffd8c2;
+    display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; color: var(--primary-dark);
+    box-shadow: 0 4px 0 #ffd8c2;
+  }
+
+  /* ---------- 首頁 ---------- */
   .home-wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 56px 32px 24px; }
   .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
   .badge { display: inline-block; background: #fff; border: 2px solid #ffd8c2; color: var(--primary-dark); padding: 6px 16px; border-radius: 999px; font-size: 15px; font-weight: 700; }
   .logo { font-size: 84px; line-height: 1; margin: 18px 0 12px; letter-spacing: -1px; font-weight: 900; }
-  .logo .a { background: linear-gradient(135deg, #ff9a5c, #ff5e3a); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lead .req { font-size: 16px; color: var(--primary-dark); font-weight: 700; }
   .lead { font-size: 22px; color: #5a534b; margin: 0 0 32px; line-height: 1.6; }
   .roles { display: flex; flex-direction: column; gap: 14px; max-width: 460px; }
@@ -126,28 +84,132 @@
   .tablet { animation: float 3s ease-in-out infinite; }
   @keyframes float { 50% { transform: translateY(-6px); } }
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 56px; }
-  .step { display: flex; gap: 14px; background: rgba(255,255,255,.8); backdrop-filter: blur(6px); border-radius: 20px; padding: 20px; box-shadow: 0 6px 20px rgba(80, 50, 20, .06); }
+  .step { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.8); backdrop-filter: blur(6px); border-radius: 20px; padding: 18px 20px; box-shadow: 0 6px 20px rgba(80, 50, 20, .06); }
   .step .num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; }
-  .step b { font-size: 18px; }
-  .step p { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .step b { font-size: 19px; }
   .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 28px; }
   .chips span { background: #fff; border-radius: 999px; padding: 8px 16px; font-size: 15px; color: #5a534b; box-shadow: 0 3px 10px rgba(80, 50, 20, .06); }
+
+  /* ---------- 接收端 ---------- */
+  .r-wrap { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 28px 32px; }
+  .r-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .r-sub { text-align: center; font-size: 24px; font-weight: 700; margin: 8px 0 24px; }
+  .r-card {
+    display: grid; grid-template-columns: auto auto 1fr; gap: 36px; align-items: center;
+    background: rgba(255,255,255,.85); backdrop-filter: blur(8px); border-radius: 32px; padding: 36px 44px;
+    box-shadow: 0 18px 50px rgba(80, 50, 20, .10);
+  }
+  .r-qr { text-align: center; }
+  .qr-frame { padding: 10px; border-radius: 26px; background: linear-gradient(135deg, #ff9a5c, #ff5e3a); }
+  .qr { background: #fff; padding: 14px; border-radius: 18px; line-height: 0; }
+  .qr img { width: 280px; height: 280px; image-rendering: pixelated; }
+  .r-cap { margin-top: 14px; font-size: 18px; font-weight: 700; color: var(--primary-dark); }
+  .r-or { width: 2px; align-self: stretch; background: var(--line); position: relative; }
+  .r-or span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; color: var(--muted); padding: 8px 4px; font-size: 16px; }
+  .r-label { color: var(--muted); font-size: 17px; margin-bottom: 10px; }
+  .url { margin-top: 12px; color: var(--muted); font-size: 15px; word-break: break-all; }
+  .r-list-title { margin-top: 28px; font-size: 16px; font-weight: 700; color: var(--muted); }
+  .tab-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; min-height: 40px; }
+  .tab-list .chip { background: #e9f7ef; color: #1f7a4c; border-radius: 999px; padding: 8px 14px; font-size: 16px; font-weight: 700; }
+  .tab-list .chip.live { background: #ffe9e9; color: #c93a3f; }
+  .tab-list .empty { color: #b3aaa0; font-size: 16px; padding: 8px 0; }
+
+  /* 投影畫面 */
+  .stage { position: fixed; inset: 0; background: #0d0d0f; z-index: 10; }
+  .tiles { position: absolute; inset: 0; display: grid; gap: 6px; padding: 6px; }
+  .tiles.n1 { grid-template-columns: 1fr; padding: 0; }
+  .tiles.n2 { grid-template-columns: 1fr 1fr; }
+  .tiles.n3, .tiles.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .tiles.focus { grid-template-columns: 1fr; grid-template-rows: 1fr; padding: 0; }
+  .tiles.focus .tile:not(.focused) { display: none; }
+  .tile { position: relative; background: #000; border-radius: 10px; overflow: hidden; min-height: 0; cursor: zoom-in; }
+  .tiles.n1 .tile, .tiles.focus .tile { border-radius: 0; cursor: default; }
+  .tiles.focus .tile { cursor: zoom-out; }
+  .tile video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .tile .tag { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.55); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 15px; font-weight: 700; pointer-events: none; }
+  .tiles.n1 .tag { display: none; }
+  .tile .x { position: absolute; top: 8px; right: 8px; font-size: 15px; padding: 6px 12px; background: rgba(229,72,77,.85); opacity: 0; transition: opacity .3s; }
+  .stage.show-ui .tile .x { opacity: 1; }
+  .tile .wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 20px; pointer-events: none; }
+
+  #ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; touch-action: none; }
+  .stage.pen-on #ink { pointer-events: auto; cursor: crosshair; }
+
+  .bar { position: absolute; right: 20px; bottom: 20px; display: flex; gap: 10px; z-index: 3; transition: opacity .3s; opacity: 0; }
+  .stage.show-ui .bar, .stage.pen-on .bar { opacity: 1; }
+  .bar button, .palette button { font-size: 17px; padding: 12px 20px; background: rgba(40,40,44,.85); backdrop-filter: blur(6px); }
+  .bar button:hover, .palette button:hover { background: rgba(70,70,76,.95); }
+  .bar button.active { background: var(--primary); }
+  .bar button.danger { background: rgba(229,72,77,.9); }
+  .palette { position: absolute; right: 20px; bottom: 84px; z-index: 3; display: flex; gap: 10px; align-items: center; background: rgba(40,40,44,.85); backdrop-filter: blur(6px); padding: 10px 14px; border-radius: 999px; }
+  .palette .dot { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 3px solid transparent; }
+  .palette .dot.sel { border-color: #fff; transform: scale(1.12); }
+  .palette .sep { width: 1px; height: 28px; background: rgba(255,255,255,.25); }
+  .palette button:not(.dot) { padding: 8px 14px; font-size: 16px; background: transparent; }
+
+  .qr-pop { position: absolute; left: 20px; bottom: 20px; z-index: 3; display: flex; gap: 16px; align-items: center; background: #fff; border-radius: 22px; padding: 14px 20px 14px 14px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  .qr-pop .qr { padding: 6px; }
+  .qr-pop .qr img { width: 150px; height: 150px; }
+  .qr-pop b { font-size: 18px; }
+  .qr-pop .digits { margin: 8px 0 4px; gap: 4px; }
+  .qr-pop .digits span { width: 30px; height: 40px; font-size: 24px; border-radius: 8px; box-shadow: none; }
+  .qr-pop small { color: var(--muted); }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 20; }
+  .modal { background: #fff; border-radius: 28px; padding: 32px 44px; text-align: center; max-width: 440px; }
+  .modal h2 { margin: 0 0 8px; }
+  .modal .big { font-size: 72px; font-weight: 800; color: var(--primary-dark); letter-spacing: 6px; margin: 8px 0; }
+  .modal .row { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+  .modal .row .ghost { background: #f4ece0; }
+
+  /* ---------- 投放端 ---------- */
+  .s-wrap { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; }
+  .s-card { width: 100%; margin-top: 24px; background: rgba(255,255,255,.88); backdrop-filter: blur(8px); border-radius: 32px; padding: 40px 32px; text-align: center; box-shadow: 0 18px 50px rgba(80, 50, 20, .10); }
+  .s-card h2 { margin: 8px 0 22px; font-size: 28px; }
+  .s-ico { font-size: 56px; line-height: 1; }
+  .pin-input {
+    font: inherit; font-size: 44px; font-weight: 800; letter-spacing: 14px; text-align: center; width: 100%; max-width: 330px;
+    padding: 14px; border-radius: 18px; border: 3px solid var(--line); outline: none; margin-bottom: 22px; color: var(--primary-dark);
+  }
+  .pin-input:focus { border-color: var(--primary); }
+  .verify { font-size: 88px; font-weight: 900; color: var(--primary-dark); letter-spacing: 8px; line-height: 1.1; }
+  .pill { display: inline-block; background: #e9f7ef; color: #1f7a4c; font-weight: 700; padding: 8px 18px; border-radius: 999px; font-size: 18px; }
+  .big-start {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    width: 200px; height: 200px; margin: 28px auto 18px; border-radius: 50%; font-size: 26px;
+    background: linear-gradient(135deg, #ff9a5c, #ff5e3a); box-shadow: 0 14px 34px rgba(255, 94, 58, .35);
+  }
+  .big-start .play { font-size: 56px; line-height: 1; }
+  .hint { color: var(--muted); font-size: 17px; margin: 0; }
+  .hint b { color: var(--ink); }
+  .live-ring {
+    width: 200px; height: 200px; margin: 6px auto 20px; border-radius: 50%; background: #ffe9e9;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px;
+    color: #c93a3f; font-size: 26px; font-weight: 800; animation: pulse 1.8s infinite;
+  }
+  .live-ring .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--danger); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(229,72,77,.45); } 70% { box-shadow: 0 0 0 28px rgba(229,72,77,0); } 100% { box-shadow: 0 0 0 0 rgba(229,72,77,0); } }
+  .spinner { width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; border: 6px solid #ffe3d3; border-top-color: var(--primary); animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; text-align: center; }
     .roles { margin: 0 auto; }
     .hero-art { max-width: 380px; margin: 0 auto; order: -1; }
     .logo { font-size: 64px; }
     .steps { grid-template-columns: 1fr; }
+    .r-card { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .r-or { display: none; }
+    .r-code .digits, .tab-list { justify-content: center; }
   }
 
   footer { text-align: center; color: var(--muted); font-size: 14px; padding: 16px; }
-  footer a { color: var(--muted); }
 </style>
 </head>
 <body>
 
-<!-- ============ 首頁：選角色 ============ -->
-<main id="home" class="hidden home">
+<!-- ============ 首頁 ============ -->
+<main id="home" class="hidden">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
   <div class="home-wrap">
     <section class="hero">
@@ -172,7 +234,6 @@
 
       <div class="hero-art" aria-hidden="true">
         <svg viewBox="0 0 420 320" width="100%">
-          <!-- 大螢幕 -->
           <rect x="150" y="30" width="250" height="160" rx="14" fill="#2d2a26"/>
           <rect x="162" y="42" width="226" height="136" rx="6" fill="#fff4ea"/>
           <rect x="178" y="58" width="90" height="12" rx="6" fill="#ff7a45"/>
@@ -183,13 +244,11 @@
           <rect x="315" y="126" width="56" height="34" rx="6" fill="#ffc53d" opacity=".9"/>
           <rect x="262" y="190" width="26" height="30" fill="#2d2a26"/>
           <rect x="230" y="218" width="90" height="10" rx="5" fill="#2d2a26"/>
-          <!-- 訊號 -->
           <g class="waves" fill="none" stroke="#ff7a45" stroke-width="5" stroke-linecap="round">
             <path d="M118 196 q14 -14 0 -28"/>
             <path d="M132 206 q26 -24 0 -48"/>
             <path d="M146 216 q38 -34 0 -68"/>
           </g>
-          <!-- 平板 -->
           <g class="tablet">
             <rect x="20" y="150" width="100" height="140" rx="14" fill="#2d2a26"/>
             <rect x="28" y="160" width="84" height="116" rx="6" fill="#fff4ea"/>
@@ -204,32 +263,42 @@
     </section>
 
     <section class="steps">
-      <div class="step"><span class="num">1</span><div><b>電腦打開 AiPlay</b><p>按「用這台電腦接收」，畫面出現 QR Code</p></div></div>
-      <div class="step"><span class="num">2</span><div><b>平板掃描 QR Code</b><p>用相機掃描，或輸入 6 個數字</p></div></div>
-      <div class="step"><span class="num">3</span><div><b>按「開始投放」</b><p>選「共享整個螢幕」，畫面就上大螢幕</p></div></div>
+      <div class="step"><span class="num">1</span><b>電腦打開 AiPlay</b></div>
+      <div class="step"><span class="num">2</span><b>平板掃描 QR Code</b></div>
+      <div class="step"><span class="num">3</span><b>按「開始投放」</b></div>
     </section>
 
     <section class="chips">
       <span>✅ 不用安裝程式</span>
       <span>🌐 不必同一個網路</span>
+      <span>👥 最多 4 台同時投影</span>
+      <span>✏️ 投影時可以畫重點</span>
       <span>🔒 畫面不會被存下來</span>
-      <span>🧑‍🏫 平板不用登入</span>
     </section>
   </div>
 </main>
 
 <!-- ============ 接收端（電腦） ============ -->
 <main id="receiver" class="hidden">
-  <div class="card">
-    <h1><span class="a">Ai</span>Play</h1>
-    <p class="sub">用 Chromebook 或 iPad 的相機掃描 QR Code，再按「開始投放」</p>
-    <div class="pair">
-      <div class="qr" id="qr"></div>
-      <div class="code-box">
-        <div class="code-label">掃不到？在平板開啟本網頁，輸入這 6 個數字：</div>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="r-wrap">
+    <header class="r-top">
+      <div class="mini-logo"><span class="a">Ai</span>Play</div>
+      <button class="ghost" id="newCode">🔄 換一組代碼</button>
+    </header>
+    <p class="r-sub">用 Chromebook 或 iPad 的相機掃描 QR Code，再按「開始投放」</p>
+    <div class="r-card">
+      <div class="r-qr">
+        <div class="qr-frame"><div class="qr" id="qr"></div></div>
+        <div class="r-cap">📷 用相機掃描</div>
+      </div>
+      <div class="r-or"><span>或</span></div>
+      <div class="r-code">
+        <div class="r-label">在平板開啟 AiPlay，輸入代碼</div>
         <div class="digits" id="digits"></div>
         <div class="url" id="sendUrl"></div>
-        <div style="margin-top:12px"><button class="ghost" id="newCode">🔄 換一組代碼</button></div>
+        <div class="r-list-title">已連線的平板（最多 4 台）</div>
+        <div class="tab-list" id="tabletList"></div>
       </div>
     </div>
     <div class="status" id="rStatus">正在準備…</div>
@@ -237,18 +306,41 @@
 </main>
 
 <div class="stage hidden" id="stage">
-  <video id="video" autoplay playsinline muted></video>
-  <div class="waiting" id="waiting">已配對，等待平板按「開始投放」…</div>
+  <div class="tiles" id="tiles"></div>
+  <canvas id="ink"></canvas>
+
+  <div class="qr-pop hidden" id="qrPop">
+    <div class="qr" id="qrMini"></div>
+    <div>
+      <b>加入其他平板</b>
+      <div class="digits" id="digitsMini"></div>
+      <small>最多 4 台同時投影</small>
+    </div>
+  </div>
+
+  <div class="palette hidden" id="palette">
+    <button class="dot sel" data-c="#ff3b30" style="background:#ff3b30" title="紅色"></button>
+    <button class="dot" data-c="#ffd60a" style="background:#ffd60a" title="黃色"></button>
+    <button class="dot" data-c="#0a84ff" style="background:#0a84ff" title="藍色"></button>
+    <button class="dot" data-c="#30d158" style="background:#30d158" title="綠色"></button>
+    <button class="dot" data-c="#ffffff" style="background:#ffffff" title="白色"></button>
+    <span class="sep"></span>
+    <button id="undoBtn">↶ 復原</button>
+    <button id="clearBtn">🧽 清除</button>
+  </div>
+
   <div class="bar">
+    <button id="addBtn">📱 加入平板</button>
+    <button id="penBtn">✏️ 畫筆</button>
     <button id="fsBtn">⛶ 全螢幕</button>
-    <button id="endBtn" class="danger">結束投放</button>
+    <button id="endBtn" class="danger">■ 全部結束</button>
   </div>
 </div>
 
 <div class="modal-bg hidden" id="askModal">
   <div class="modal">
     <h2>有平板想要投放</h2>
-    <p>請確認平板上顯示的號碼和這裡一樣</p>
+    <p>平板上的號碼一樣，再按「允許」</p>
     <div class="big" id="askPin">--</div>
     <div class="row">
       <button class="ghost" id="denyBtn">拒絕</button>
@@ -259,36 +351,44 @@
 
 <!-- ============ 投放端（iPad / Chromebook） ============ -->
 <main id="sender" class="hidden">
-  <div class="card">
-    <h1><span class="a">Ai</span>Play</h1>
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="s-wrap">
+    <div class="mini-logo"><span class="a">Ai</span>Play</div>
+    <div class="s-card">
 
-    <div id="sEnter" class="hidden">
-      <p class="sub">輸入電腦畫面上的 6 個數字</p>
-      <input id="pinInput" class="pin-input" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="______"><br>
-      <button id="connectBtn">連線</button>
-    </div>
-
-    <div id="sWait" class="hidden">
-      <p class="sub">請老師在電腦上按「允許」</p>
-      <div>電腦上會出現這個號碼：</div>
-      <div class="verify" id="verifyPin">--</div>
-    </div>
-
-    <div id="sReady" class="hidden">
-      <p class="sub">✅ 已經和電腦配對</p>
-      <button id="startBtn">▶ 開始投放</button>
-      <div class="tip">
-        跳出「螢幕共享」時，請選<b>「共享整個螢幕」</b>，切換到別的 App 才不會中斷。<br>
-        通知也會出現在電腦上，建議先開啟<b>勿擾模式</b>。
+      <div id="sEnter" class="hidden">
+        <div class="s-ico">🔢</div>
+        <h2>輸入電腦上的代碼</h2>
+        <input id="pinInput" class="pin-input" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="······"><br>
+        <button id="connectBtn">連線</button>
       </div>
-    </div>
 
-    <div id="sLive" class="hidden">
-      <p class="sub"><span class="live-dot"></span>投放中，可以切換到要展示的 App 了</p>
-      <button id="stopBtn" class="danger">■ 停止投放</button>
-    </div>
+      <div id="sConn" class="hidden">
+        <div class="spinner"></div>
+        <h2>連線中…</h2>
+      </div>
 
-    <div class="status" id="sStatus"></div>
+      <div id="sWait" class="hidden">
+        <div class="s-ico">🙋</div>
+        <h2>請老師按「允許」</h2>
+        <div class="verify" id="verifyPin">--</div>
+        <p class="hint">電腦上也會出現這個號碼</p>
+      </div>
+
+      <div id="sReady" class="hidden">
+        <span class="pill">✅ 已連線・平板 <span id="myNum">1</span></span>
+        <button class="big-start" id="startBtn"><span class="play">▶</span>開始投放</button>
+        <p class="hint">跳出視窗時，選<b>「共享整個螢幕」</b></p>
+      </div>
+
+      <div id="sLive" class="hidden">
+        <div class="live-ring"><span class="dot"></span>投放中</div>
+        <p class="hint" style="margin-bottom:22px">可以切換到要展示的 App 了</p>
+        <button id="stopBtn" class="danger">■ 停止投放</button>
+      </div>
+
+      <div class="status" id="sStatus"></div>
+    </div>
   </div>
 </main>
 
@@ -299,6 +399,7 @@
   const $ = id => document.getElementById(id);
   const show = (el, on = true) => el.classList.toggle('hidden', !on);
   const PREFIX = 'touba-cast-v1-';               // PeerJS 公用伺服器上的 ID 前綴，避免和別人撞號
+  const MAX = 4;                                 // 最多幾台平板同時投影
   const params = new URLSearchParams(location.search);
   const baseUrl = location.origin + location.pathname;
   const rand6 = () => String(Math.floor(100000 + Math.random() * 900000));
@@ -318,6 +419,7 @@
   };
 
   function setStatus(el, text, cls = '') { el.textContent = text; el.className = 'status ' + cls; }
+  function safe(fn) { try { fn(); } catch (e) {} }
 
   // ---------------- 路由 ----------------
   if (params.has('c')) startSender(params.get('c'), params.get('k'));
@@ -334,28 +436,33 @@
   // =====================================================
   function startReceiver() {
     show($('receiver'));
+    const stage = $('stage'), tilesEl = $('tiles');
     let peer, code, key;
-    let senderConn = null;        // 已允許的平板連線
-    let currentCall = null;
+    const senders = new Map();   // 平板的 peer id -> { conn, n, call, tile }
+    const pending = [];          // 等老師按「允許」的平板
+    let asking = null;
+    let focusId = null;
     let hideTimer;
 
+    // ---------- 配對 ----------
     function renderPairing() {
-      const url = `${baseUrl}?c=${code}&k=${key}`;
-      const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+      const qr = qrcode(0, 'M'); qr.addData(`${baseUrl}?c=${code}&k=${key}`); qr.make();
       $('qr').innerHTML = qr.createImgTag(8, 0);
-      $('digits').innerHTML = code.split('').map(d => `<span>${d}</span>`).join('');
+      $('qrMini').innerHTML = qr.createImgTag(4, 0);
+      const d = code.split('').map(x => `<span>${x}</span>`).join('');
+      $('digits').innerHTML = d; $('digitsMini').innerHTML = d;
       $('sendUrl').textContent = `${baseUrl}?send`;
     }
 
     function createPeer() {
-      if (peer) { try { peer.destroy(); } catch (e) {} }
+      if (peer) safe(() => peer.destroy());
       code = rand6(); key = randKey();
       setStatus($('rStatus'), '正在準備…');
       peer = new Peer(PREFIX + code, peerOptions);
-      peer.on('open', () => { renderPairing(); setStatus($('rStatus'), '等待平板連線…'); });
+      peer.on('open', () => { renderPairing(); renderList(); });
       peer.on('error', err => {
         if (err.type === 'unavailable-id') return createPeer();   // 撞號就換一組
-        if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error') {
+        if (['network', 'server-error', 'socket-error'].includes(err.type)) {
           setStatus($('rStatus'), '連不上配對伺服器，請檢查網路後重新整理', 'err');
         } else console.warn(err);
       });
@@ -364,69 +471,174 @@
       peer.on('call', onCall);
     }
 
+    function renderList() {
+      const list = [...senders.values()].sort((a, b) => a.n - b.n);
+      $('tabletList').innerHTML = list.length
+        ? list.map(s => `<span class="chip ${s.tile ? 'live' : ''}">📱 平板 ${s.n}${s.tile ? '・投影中' : ''}</span>`).join('')
+        : '<span class="empty">還沒有平板連線</span>';
+      if (list.length) setStatus($('rStatus'), `✅ 已連線 ${list.length} 台，平板按「開始投放」就會出現`, 'ok');
+      else setStatus($('rStatus'), '等待平板連線…');
+    }
+
+    function freeNumber() {
+      const used = new Set([...senders.values()].map(s => s.n));
+      for (let n = 1; n <= MAX; n++) if (!used.has(n)) return n;
+      return 0;
+    }
+
+    function accept(conn) {
+      if (senders.has(conn.peer) || !conn.open) return;
+      const n = freeNumber();
+      if (!n) { safe(() => conn.send({ type: 'full' })); setTimeout(() => safe(() => conn.close()), 300); return; }
+      senders.set(conn.peer, { conn, n, call: null, tile: null });
+      conn.send({ type: 'accepted', n });
+      renderList();
+    }
+
+    function nextAsk() {
+      if (asking) return;
+      while (pending.length) { const p = pending.shift(); if (p.conn.open) { asking = p; break; } }
+      if (!asking) { show($('askModal'), false); return; }
+      $('askPin').textContent = asking.pin || '--';
+      show($('askModal'));
+    }
+    $('allowBtn').onclick = () => { const p = asking; asking = null; show($('askModal'), false); if (p) accept(p.conn); nextAsk(); };
+    $('denyBtn').onclick = () => {
+      const p = asking; asking = null; show($('askModal'), false);
+      if (p) { safe(() => p.conn.send({ type: 'denied' })); setTimeout(() => safe(() => p.conn.close()), 300); }
+      nextAsk();
+    };
+
     function onConnection(conn) {
       const meta = conn.metadata || {};
       conn.on('open', () => {
-        const accept = () => {
-          if (senderConn && senderConn !== conn) { try { senderConn.send({ type: 'kicked' }); senderConn.close(); } catch (e) {} }
-          senderConn = conn;
-          conn.send({ type: 'accepted' });
-          setStatus($('rStatus'), '✅ 已配對，等待平板按「開始投放」', 'ok');
-        };
-        if (meta.k && meta.k === key) accept();            // 掃 QR Code 的直接通過
-        else {                                             // 手動輸入代碼的要老師確認
-          $('askPin').textContent = meta.pin || '--';
-          show($('askModal'));
-          $('allowBtn').onclick = () => { show($('askModal'), false); accept(); };
-          $('denyBtn').onclick = () => { show($('askModal'), false); conn.send({ type: 'denied' }); setTimeout(() => conn.close(), 300); };
-        }
+        if (meta.k && meta.k === key) accept(conn);              // 掃 QR Code 的直接通過
+        else { pending.push({ conn, pin: meta.pin }); nextAsk(); } // 手動輸入代碼的要老師確認
       });
-      conn.on('data', msg => {
-        if (msg && msg.type === 'stopped' && conn === senderConn) endStage(false);
-      });
+      conn.on('data', msg => { if (msg && msg.type === 'stopped') removeTile(conn.peer, false); });
       conn.on('close', () => {
-        if (conn === senderConn) { senderConn = null; endStage(false); setStatus($('rStatus'), '平板已離開，等待平板連線…'); }
+        removeTile(conn.peer, false);
+        senders.delete(conn.peer);
+        if (asking && asking.conn === conn) { asking = null; nextAsk(); }
+        renderList();
       });
     }
 
+    // ---------- 收到畫面 ----------
     function onCall(call) {
-      if (!senderConn || call.peer !== senderConn.peer) { call.close(); return; }   // 只接受已允許的平板
-      if (currentCall) currentCall.close();
-      currentCall = call;
+      const s = senders.get(call.peer);
+      if (!s) { call.close(); return; }                 // 只接受已允許的平板
+      if (s.call) removeTile(call.peer, false);
+      s.call = call;
       call.answer();
-      show($('stage')); show($('waiting'));
+      s.tile = makeTile(s);
       call.on('stream', stream => {
-        const v = $('video');
-        v.srcObject = stream;
-        v.play().catch(() => {});
-        show($('waiting'), false);
+        const v = s.tile && s.tile.querySelector('video');
+        if (!v) return;
+        v.srcObject = stream; v.play().catch(() => {});
+        s.tile.querySelector('.wait').remove();
       });
-      call.on('close', () => { if (call === currentCall) endStage(false); });
-      call.on('error', () => { if (call === currentCall) endStage(false); });
+      call.on('close', () => { if (s.call === call) removeTile(call.peer, false); });
+      call.on('error', () => { if (s.call === call) removeTile(call.peer, false); });
+      layout(); renderList();
     }
 
-    function endStage(notify) {
-      if (notify && senderConn) { try { senderConn.send({ type: 'stop' }); } catch (e) {} }
-      if (currentCall) { const c = currentCall; currentCall = null; try { c.close(); } catch (e) {} }
-      $('video').srcObject = null;
-      show($('stage'), false);
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      if (senderConn) setStatus($('rStatus'), '✅ 已配對，平板按「開始投放」就能再投一次', 'ok');
+    function makeTile(s) {
+      const t = document.createElement('div');
+      t.className = 'tile';
+      t.innerHTML = `<video autoplay playsinline muted></video><div class="wait">平板 ${s.n} 連線中…</div><span class="tag">平板 ${s.n}</span><button class="x">✕ 結束</button>`;
+      const id = s.conn.peer;
+      t.onclick = () => { if (liveCount() > 1) { focusId = focusId === id ? null : id; layout(); } };
+      t.querySelector('.x').onclick = e => { e.stopPropagation(); removeTile(id, true); };
+      return t;
     }
 
-    // 滑鼠移動才顯示按鈕
-    $('stage').addEventListener('mousemove', () => {
-      $('stage').classList.add('show-ui');
+    function removeTile(id, notify) {
+      const s = senders.get(id);
+      if (!s || !s.call) return;
+      if (notify) safe(() => s.conn.send({ type: 'stop' }));
+      const c = s.call; s.call = null; safe(() => c.close());
+      if (s.tile) { s.tile.remove(); s.tile = null; }
+      if (focusId === id) focusId = null;
+      layout(); renderList();
+    }
+
+    const liveCount = () => [...senders.values()].filter(s => s.tile).length;
+
+    function layout() {
+      const live = [...senders.entries()].filter(([, s]) => s.tile).sort((a, b) => a[1].n - b[1].n);
+      if (!live.length) {
+        show(stage, false); show($('qrPop'), false); $('addBtn').classList.remove('active');
+        setPen(false); strokes = []; redraw();
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        return;
+      }
+      show(stage);
+      if (live.length < 2) focusId = null;
+      tilesEl.className = `tiles n${Math.min(live.length, 4)}${focusId ? ' focus' : ''}`;
+      live.forEach(([id, s]) => { tilesEl.appendChild(s.tile); s.tile.classList.toggle('focused', id === focusId); });
+      resizeInk();
+    }
+
+    // ---------- 畫筆 ----------
+    const ink = $('ink'), ctx = ink.getContext('2d');
+    let strokes = [], cur = null, penOn = false, penColor = '#ff3b30';
+    function resizeInk() {
+      const r = ink.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+      ink.width = Math.round(r.width * d); ink.height = Math.round(r.height * d);
+      redraw();
+    }
+    function drawStroke(s) {
+      const W = ink.width, H = ink.height;
+      ctx.strokeStyle = s.c; ctx.lineWidth = Math.max(4, H / 110);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      s.p.forEach(([x, y], i) => i ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H));
+      if (s.p.length === 1) ctx.lineTo(s.p[0][0] * W + .5, s.p[0][1] * H);
+      ctx.stroke();
+    }
+    function redraw() { ctx.clearRect(0, 0, ink.width, ink.height); strokes.forEach(drawStroke); }
+    function pos(e) { const r = ink.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+    ink.addEventListener('pointerdown', e => {
+      if (!penOn) return;
+      ink.setPointerCapture(e.pointerId);
+      cur = { c: penColor, p: [pos(e)] }; strokes.push(cur); redraw();
+    });
+    ink.addEventListener('pointermove', e => { if (!cur) return; cur.p.push(pos(e)); redraw(); });
+    const endStroke = () => { cur = null; };
+    ink.addEventListener('pointerup', endStroke);
+    ink.addEventListener('pointercancel', endStroke);
+    function setPen(on) {
+      penOn = on;
+      stage.classList.toggle('pen-on', on);
+      $('penBtn').classList.toggle('active', on);
+      show($('palette'), on);
+    }
+    $('penBtn').onclick = () => setPen(!penOn);
+    document.querySelectorAll('.palette .dot').forEach(b => b.onclick = () => {
+      penColor = b.dataset.c;
+      document.querySelectorAll('.palette .dot').forEach(x => x.classList.toggle('sel', x === b));
+    });
+    $('undoBtn').onclick = () => { strokes.pop(); redraw(); };
+    $('clearBtn').onclick = () => { strokes = []; redraw(); };
+    window.addEventListener('resize', () => { if (!stage.classList.contains('hidden')) resizeInk(); });
+
+    // ---------- 按鈕 ----------
+    stage.addEventListener('pointermove', () => {
+      stage.classList.add('show-ui');
       clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => $('stage').classList.remove('show-ui'), 2500);
+      hideTimer = setTimeout(() => stage.classList.remove('show-ui'), 2500);
     });
     $('fsBtn').onclick = () => {
       if (document.fullscreenElement) document.exitFullscreen();
-      else $('stage').requestFullscreen().catch(() => {});
+      else stage.requestFullscreen().catch(() => {});
     };
-    $('endBtn').onclick = () => endStage(true);
+    $('addBtn').onclick = () => { const on = $('qrPop').classList.contains('hidden'); show($('qrPop'), on); $('addBtn').classList.toggle('active', on); };
+    $('endBtn').onclick = () => { [...senders.keys()].forEach(id => removeTile(id, true)); };
     $('newCode').onclick = () => {
-      if (senderConn) { try { senderConn.send({ type: 'kicked' }); senderConn.close(); } catch (e) {} senderConn = null; }
+      [...senders.keys()].forEach(id => removeTile(id, false));
+      senders.forEach(s => { safe(() => s.conn.send({ type: 'kicked' })); setTimeout(() => safe(() => s.conn.close()), 300); });
+      senders.clear(); pending.length = 0; asking = null; show($('askModal'), false);
       createPeer();
     };
 
@@ -442,9 +654,7 @@
     let peer, conn, call, stream;
     const pin = randPin();
 
-    function view(name) {
-      ['sEnter', 'sWait', 'sReady', 'sLive'].forEach(id => show($(id), id === name));
-    }
+    function view(name) { ['sEnter', 'sConn', 'sWait', 'sReady', 'sLive'].forEach(id => show($(id), id === name)); }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
       view(null);
@@ -452,31 +662,31 @@
       return;
     }
 
+    function backToEnter(msg) { view('sEnter'); setStatus(st, msg, 'err'); }
+
     function connect(c, k) {
-      setStatus(st, '連線中…');
-      if (peer) { try { peer.destroy(); } catch (e) {} }
+      view('sConn'); setStatus(st, '');
+      if (peer) safe(() => peer.destroy());
       peer = new Peer(peerOptions);
       peer.on('open', () => {
         conn = peer.connect(PREFIX + c, { reliable: true, metadata: { k: k || '', pin } });
-        const timer = setTimeout(() => {
-          if (!conn.open) { setStatus(st, '找不到這個代碼，請確認電腦上的數字', 'err'); view('sEnter'); }
-        }, 8000);
+        const timer = setTimeout(() => { if (!conn.open) backToEnter('找不到這個代碼，請確認電腦上的數字'); }, 8000);
         conn.on('open', () => {
           clearTimeout(timer);
-          if (k) setStatus(st, '等待電腦回應…');
-          else { $('verifyPin').textContent = pin; view('sWait'); setStatus(st, ''); }
+          if (!k) { $('verifyPin').textContent = pin; view('sWait'); }
         });
         conn.on('data', msg => {
           if (!msg) return;
-          if (msg.type === 'accepted') { view('sReady'); setStatus(st, ''); }
-          else if (msg.type === 'denied') { view('sEnter'); setStatus(st, '電腦拒絕了這次連線', 'err'); }
-          else if (msg.type === 'stop') stopCast(false, '電腦已結束投放，想再投一次請按「開始投放」');
-          else if (msg.type === 'kicked') { stopCast(false); view('sEnter'); setStatus(st, '電腦已換了代碼或改由其他平板投放', 'err'); }
+          if (msg.type === 'accepted') { $('myNum').textContent = msg.n || 1; view('sReady'); setStatus(st, ''); }
+          else if (msg.type === 'denied') backToEnter('電腦拒絕了這次連線');
+          else if (msg.type === 'full') backToEnter(`電腦已經有 ${MAX} 台平板在投影，請稍後再試`);
+          else if (msg.type === 'stop') stopCast(false, '老師結束了投放，想再投一次請按「開始投放」');
+          else if (msg.type === 'kicked') { stopCast(false); backToEnter('電腦換了一組代碼，請重新輸入'); }
         });
-        conn.on('close', () => { stopCast(false); view('sEnter'); setStatus(st, '和電腦的連線中斷了，請重新輸入代碼', 'err'); });
+        conn.on('close', () => { stopCast(false); backToEnter('和電腦的連線中斷了，請重新輸入代碼'); });
       });
       peer.on('error', err => {
-        if (err.type === 'peer-unavailable') { setStatus(st, '找不到這個代碼，請確認電腦上的數字', 'err'); view('sEnter'); }
+        if (err.type === 'peer-unavailable') backToEnter('找不到這個代碼，請確認電腦上的數字');
         else if (err.type === 'network' || err.type === 'server-error') setStatus(st, '連不上配對伺服器，請檢查網路', 'err');
         else console.warn(err);
       });
@@ -486,7 +696,7 @@
       try {
         stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
       } catch (e) {
-        setStatus(st, '沒有允許分享螢幕，請再按一次「開始投放」', 'err');
+        setStatus(st, '沒有允許分享螢幕，請再按一次', 'err');
         return;
       }
       const track = stream.getVideoTracks()[0];
@@ -501,14 +711,14 @@
 
     function stopCast(notify, msg) {
       if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-      if (call) { const c = call; call = null; try { c.close(); } catch (e) {} }
-      if (notify && conn && conn.open) { try { conn.send({ type: 'stopped' }); } catch (e) {} }
+      if (call) { const c = call; call = null; safe(() => c.close()); }
+      if (notify && conn && conn.open) safe(() => conn.send({ type: 'stopped' }));
       if (conn && conn.open) view('sReady');
       if (msg) setStatus(st, msg);
     }
 
     $('startBtn').onclick = startCast;
-    $('stopBtn').onclick = () => stopCast(true, '已停止投放，想再投一次請按「開始投放」');
+    $('stopBtn').onclick = () => stopCast(true, '已停止投放');
     $('pinInput').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
     $('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('connectBtn').click(); });
     $('connectBtn').onclick = () => {
@@ -517,7 +727,7 @@
       connect(v, null);
     };
 
-    if (code) { view(null); connect(code, key); }
+    if (code) connect(code, key);
     else view('sEnter');
   }
 })();
